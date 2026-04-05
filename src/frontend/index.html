@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scalable Fargate App - Python</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 { color: #333; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #0056b3; }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            word-wrap: break-word;
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Python Frontend (Flask)</h1>
+    <p>Running securely on AWS ECS Fargate.</p>
+    
+    <button id="fetchBtn">Fetch Message from FastAPI Backend</button>
+    
+    <div id="result" class="result-box">
+        <em>Click the button above to test the connection.</em>
+    </div>
+</div>
+
+<script>
+    document.getElementById('fetchBtn').addEventListener('click', async () => {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = "<em>Loading...</em>";
+        
+        try {
+            // ALB path routing securely passes this request to the backend
+            const response = await fetch('/api/message');
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            const data = await response.json();
+            
+            resultDiv.innerHTML = `
+                <strong>Message:</strong> ${data.message} <br><br>
+                <small><strong>Timestamp:</strong> ${data.serverTime}</small>
+            `;
+        } catch (error) {
+            resultDiv.innerHTML = `<span style="color: red;">Error: Could not reach backend. (${error.message})</span>`;
+        }
+    });
+</script>
+
+</body>
+</html>
